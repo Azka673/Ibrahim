@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Perisai Batin Rian — Anti-Cyberbullying Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { pixel: ['"Press Start 2P"', 'monospace'] },
+        colors: {
+          night:   '#0d0d1a',
+          panel:   '#111128',
+          card:    '#1a1a35',
+          border:  '#2d2d5a',
+          accent:  '#7c3aed',
+          danger:  '#ef4444',
+          safe:    '#10b981',
+          warn:    '#f59e0b',
+          text:    '#e2e8f0',
+          muted:   '#6b7280',
+          cyan:    '#06b6d4',
+          pink:    '#ec4899',
+        }
+      }
+    }
+  };
+</script>
+<style>
+  *{box-sizing:border-box;image-rendering:pixelated;}
+  body{background:#0d0d1a;color:#e2e8f0;font-family:'Press Start 2P',monospace;overflow-x:hidden;}
+  ::-webkit-scrollbar{width:6px;} ::-webkit-scrollbar-track{background:#111128;} ::-webkit-scrollbar-thumb{background:#7c3aed;border-radius:3px;}
+
+  /* ── Pixel progress bar ── */
+  .pixel-bar-wrap{border:2px solid #2d2d5a;background:#0d0d1a;height:16px;position:relative;}
+  .pixel-bar-fill{height:100%;transition:width .4s,background .4s;image-rendering:pixelated;}
+  .pixel-bar-fill::after{content:'';position:absolute;top:0;left:0;right:0;bottom:0;
+    background:repeating-linear-gradient(90deg,transparent,transparent 6px,rgba(0,0,0,.3) 6px,rgba(0,0,0,.3) 8px);}
+
+  /* ── Shake animation ── */
+  @keyframes shake{0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)}}
+  .shake{animation:shake .15s infinite;}
+
+  /* ── Teardrop animation ── */
+  @keyframes tearDrop{0%{opacity:1;transform:translateY(0)} 100%{opacity:0;transform:translateY(28px)}}
+  .tear{animation:tearDrop 1.2s ease-in infinite;}
+  .tear2{animation:tearDrop 1.2s ease-in .6s infinite;}
+
+  /* ── Door swing ── */
+  @keyframes doorSwing{0%{transform:perspective(300px) rotateY(0deg)} 100%{transform:perspective(300px) rotateY(-70deg)}}
+  .door-open{animation:doorSwing .5s ease-out forwards; transform-origin:left center;}
+
+  /* ── Modal fade ── */
+  @keyframes modalIn{from{opacity:0;transform:scale(.93)} to{opacity:1;transform:scale(1)}}
+  .modal-box{animation:modalIn .25s ease-out;}
+
+  /* ── Glow pulse ── */
+  @keyframes glowPulse{0%,100%{box-shadow:0 0 8px #7c3aed} 50%{box-shadow:0 0 24px #a855f7,0 0 40px #7c3aed}}
+  .glow-pulse{animation:glowPulse 2s ease-in-out infinite;}
+
+  /* ── Canvas scanlines ── */
+  .scanlines::after{content:'';position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.15) 2px,rgba(0,0,0,.15) 4px);}
+
+  /* ── Heartbeat ── */
+  @keyframes heartbeat{0%,100%{transform:scale(1)} 14%{transform:scale(1.3)} 28%{transform:scale(1)}}
+  .heartbeat{animation:heartbeat .6s ease-in-out infinite;}
+
+  /* ── Breathing circle ── */
+  @keyframes breatheIn{0%{r:40} 100%{r:80}}
+  @keyframes breatheOut{0%{r:80} 100%{r:40}}
+  @keyframes breatheHold{0%,100%{opacity:1} 50%{opacity:.7}}
+
+  /* ── Pixel button ── */
+  .px-btn{border:2px solid currentColor;cursor:pointer;transition:transform .1s,box-shadow .1s;image-rendering:pixelated;}
+  .px-btn:hover{transform:translateY(-2px);box-shadow:0 4px 0 rgba(0,0,0,.5);}
+  .px-btn:active{transform:translateY(1px);box-shadow:none;}
+
+  /* ── Floating particles ── */
+  @keyframes floatUp{0%{opacity:.8;transform:translateY(0) scale(1)} 100%{opacity:0;transform:translateY(-40px) scale(.5)}}
+
+  /* ── Screen CRT flicker ── */
+  @keyframes crtFlicker{0%,100%{opacity:1} 92%{opacity:.97} 94%{opacity:.9} 96%{opacity:.98}}
+  .crt{animation:crtFlicker 4s step-end infinite;}
+
+  /* ── Aura pulse ── */
+  @keyframes auraPulse{0%,100%{opacity:.4} 50%{opacity:.8}}
+  .aura{animation:auraPulse 1s ease-in-out infinite;}
+
+  /* Option buttons */
+  .opt-btn{display:block;width:100%;text-align:left;padding:10px 12px;margin-bottom:8px;
+    border:2px solid #2d2d5a;background:#111128;cursor:pointer;transition:all .15s;font-size:9px;line-height:1.6;}
+  .opt-btn:hover{border-color:#7c3aed;background:#1a1a35;color:#a78bfa;}
+  .opt-btn.bad:hover{border-color:#ef4444;background:#1a0a0a;color:#fca5a5;}
+
+  /* Responsive */
+  @media(max-width:768px){
+    .game-layout{flex-direction:column!important;}
+    .room-col{width:100%!important;max-height:260px;}
+    .game-col{width:100%!important;}
+  }
+</style>
+</head>
+<body class="min-h-screen crt">
+
+<!-- ══════════════════ HEADER ══════════════════ -->
+<header class="flex items-center justify-between px-4 py-3 border-b-2" style="border-color:#2d2d5a;background:#0a0a18;">
+  <div>
+    <div class="text-xs text-purple-400" style="font-size:8px;">🛡️ PERISAI BATIN RIAN</div>
+    <div class="text-xs mt-1" style="font-size:7px;color:#6b7280;">Anti-Cyberbullying Simulator v1.0</div>
+  </div>
+  <div class="flex items-center gap-3">
+    <!-- Score -->
+    <div class="text-center">
+      <div style="font-size:7px;color:#6b7280;">SKOR</div>
+      <div id="scoreDisplay" class="text-yellow-400" style="font-size:10px;">0</div>
+    </div>
+    <!-- Babak -->
+    <div class="text-center">
+      <div style="font-size:7px;color:#6b7280;">BABAK</div>
+      <div id="actDisplay" class="text-cyan-400" style="font-size:10px;">1/4</div>
+    </div>
+    <!-- Audio toggle -->
+    <button id="audioBtn" onclick="toggleAudio()" class="px-btn px-2 py-1 text-yellow-400 border-yellow-400" style="font-size:9px;" title="Toggle Musik">
+      <i class="fas fa-volume-up"></i>
+    </button>
+  </div>
+</header>
+
+<!-- ══════════════════ STRESS BAR ══════════════════ -->
+<div class="px-4 py-2" style="background:#0a0a18;border-bottom:2px solid #2d2d5a;">
+  <div class="flex items-center gap-3">
+    <div style="font-size:7px;color:#6b7280;white-space:nowrap;">STRES RIAN</div>
+    <div class="pixel-bar-wrap flex-1">
+      <div id="stressBar" class="pixel-bar-fill" style="width:30%;background:#10b981;"></div>
+    </div>
+    <div class="flex items-center gap-1">
+      <i id="heartIcon" class="fas fa-heart text-red-500" style="font-size:10px;"></i>
+      <span id="bpmDisplay" style="font-size:8px;color:#ef4444;">72 BPM</span>
+    </div>
+    <div id="stressValue" style="font-size:8px;color:#e2e8f0;white-space:nowrap;">30%</div>
+  </div>
+  <!-- Emergency button -->
+  <div id="breathBtn" class="mt-2 hidden">
+    <button onclick="startBreathing()" class="px-btn w-full py-2 text-cyan-400 border-cyan-400 glow-pulse" style="font-size:8px;background:#0a1a2a;">
+      💨 AMBIL NAPAS — Teknik Relaksasi Darurat
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════ MAIN LAYOUT ══════════════════ -->
+<main class="game-layout flex gap-0" style="min-height:calc(100vh - 120px);">
+
+  <!-- ── KOLOM KIRI: Kamar Rian ── -->
+  <div class="room-col border-r-2" style="width:40%;border-color:#2d2d5a;background:#0d0d1a;position:relative;overflow:hidden;">
+    <div style="font-size:7px;color:#6b7280;padding:8px 12px;border-bottom:1px solid #2d2d5a;">
+      <i class="fas fa-door-open text-purple-400"></i> KAMAR RIAN — Malam Hari
+    </div>
+    <!-- SVG Room -->
+    <div style="padding:8px;">
+      <svg id="roomSvg" viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-height:420px;">
+        <!-- Room background -->
+        <rect width="300" height="340" fill="#0f0f20"/>
+        <!-- Floor -->
+        <rect x="0" y="270" width="300" height="70" fill="#1a1020"/>
+        <!-- Floor pattern -->
+        <line x1="0" y1="280" x2="300" y2="280" stroke="#251530" stroke-width="1"/>
+        <line x1="0" y1="295" x2="300" y2="295" stroke="#251530" stroke-width="1"/>
+        <line x1="0" y1="310" x2="300" y2="310" stroke="#251530" stroke-width="1"/>
+        <line x1="50" y1="270" x2="50" y2="340" stroke="#251530" stroke-width="1"/>
+        <line x1="100" y1="270" x2="100" y2="340" stroke="#251530" stroke-width="1"/>
+        <line x1="150" y1="270" x2="150" y2="340" stroke="#251530" stroke-width="1"/>
+        <line x1="200" y1="270" x2="200" y2="340" stroke="#251530" stroke-width="1"/>
+        <line x1="250" y1="270" x2="250" y2="340" stroke="#251530" stroke-width="1"/>
+        <!-- Wall -->
+        <rect x="0" y="0" width="300" height="272" fill="#130c1e"/>
+        <!-- Wall trim -->
+        <rect x="0" y="260" width="300" height="12" fill="#1e1030"/>
+        <!-- Wallpaper lines -->
+        <line x1="75" y1="0" x2="75" y2="260" stroke="#1a0f28" stroke-width="1"/>
+        <line x1="150" y1="0" x2="150" y2="260" stroke="#1a0f28" stroke-width="1"/>
+        <line x1="225" y1="0" x2="225" y2="260" stroke="#1a0f28" stroke-width="1"/>
+
+        <!-- ── POSTER ON WALL ── -->
+        <rect x="20" y="30" width="55" height="70" fill="#1e1535" stroke="#3d2d5a" stroke-width="2"/>
+        <rect x="24" y="34" width="47" height="62" fill="#261a42"/>
+        <text x="47" y="58" font-family="monospace" font-size="7" fill="#7c3aed" text-anchor="middle">DUNGEON</text>
+        <text x="47" y="68" font-family="monospace" font-size="7" fill="#7c3aed" text-anchor="middle">SAGA</text>
+        <text x="47" y="86" font-family="monospace" font-size="14" fill="#a855f7" text-anchor="middle">⚔️</text>
+
+        <!-- ── WINDOW ── -->
+        <rect x="185" y="20" width="80" height="90" fill="#0a1520" stroke="#2d3d5a" stroke-width="3"/>
+        <rect x="190" y="25" width="33" height="80" fill="#0a1a2a"/>
+        <rect x="227" y="25" width="33" height="80" fill="#080f1a"/>
+        <line x1="222" y1="25" x2="222" y2="105" stroke="#2d3d5a" stroke-width="3"/>
+        <line x1="190" y1="65" x2="260" y2="65" stroke="#2d3d5a" stroke-width="2"/>
+        <!-- Stars in window -->
+        <circle cx="200" cy="40" r="1" fill="#ffffff" opacity=".8"/>
+        <circle cx="245" cy="35" r="1.5" fill="#ffffff" opacity=".6"/>
+        <circle cx="215" cy="55" r="1" fill="#ffffff" opacity=".9"/>
+        <circle cx="250" cy="50" r="1" fill="#ffffff" opacity=".7"/>
+        <circle cx="235" cy="80" r="1.5" fill="#ffffff" opacity=".5"/>
+        <circle cx="200" cy="85" r="1" fill="#ffffaa" opacity=".8"/>
+        <!-- Moon -->
+        <circle cx="248" cy="42" r="8" fill="#ffd54f" opacity=".7"/>
+        <circle cx="252" cy="40" r="6" fill="#0a1520" opacity=".8"/>
+
+        <!-- ── DOOR (background, behind Rian) ── -->
+        <g id="doorGroup" style="transform-origin:70px center;">
+          <rect id="doorRect" x="60" y="130" width="60" height="130" fill="#2a1840" stroke="#4a2d6a" stroke-width="3" rx="2"/>
+          <!-- Door panels -->
+          <rect x="68" y="140" width="22" height="45" fill="#231535" stroke="#3d2558" stroke-width="1" rx="1"/>
+          <rect x="98" y="140" width="14" height="45" fill="#231535" stroke="#3d2558" stroke-width="1" rx="1"/>
+          <rect x="68" y="193" width="22" height="55" fill="#231535" stroke="#3d2558" stroke-width="1" rx="1"/>
+          <rect x="98" y="193" width="14" height="55" fill="#231535" stroke="#3d2558" stroke-width="1" rx="1"/>
+          <!-- Door knob -->
+          <circle cx="96" cy="200" r="4" fill="#b8860b" stroke="#daa520" stroke-width="1"/>
+        </g>
+
+        <!-- Door frame -->
+        <rect x="57" y="127" width="66" height="4" fill="#3d2558"/>
+        <rect x="57" y="127" width="4" height="136" fill="#3d2558"/>
+        <rect x="119" y="127" width="4" height="136" fill="#3d2558"/>
+
+        <!-- ── MOM SILHOUETTE (hidden by default) ── -->
+        <g id="momGroup" opacity="0" style="transition:opacity .3s;">
+          <!-- Aura -->
+          <ellipse cx="90" cy="200" rx="38" ry="55" fill="#ef4444" opacity=".18" class="aura"/>
+          <ellipse cx="90" cy="200" rx="28" ry="45" fill="#ff6b6b" opacity=".12" class="aura"/>
+          <!-- Body silhouette -->
+          <rect x="72" y="170" width="36" height="70" fill="#1a0505" rx="4"/>
+          <!-- Head -->
+          <ellipse cx="90" cy="162" rx="16" ry="18" fill="#1a0505"/>
+          <!-- Hair -->
+          <ellipse cx="90" cy="148" rx="16" ry="8" fill="#0d0202"/>
+          <rect x="74" y="148" width="5" height="25" fill="#0d0202"/>
+          <rect x="111" y="148" width="5" height="25" fill="#0d0202"/>
+          <!-- Eyes glow red -->
+          <ellipse cx="84" cy="162" rx="3" ry="3" fill="#ff0000" opacity=".9"/>
+          <ellipse cx="96" cy="162" rx="3" ry="3" fill="#ff0000" opacity=".9"/>
+          <!-- Arms raised (angry) -->
+          <line x1="72" y1="185" x2="52" y2="168" stroke="#1a0505" stroke-width="8" stroke-linecap="round"/>
+          <line x1="108" y1="185" x2="130" y2="168" stroke="#1a0505" stroke-width="8" stroke-linecap="round"/>
+        </g>
+
+        <!-- ── DESK ── -->
+        <rect x="165" y="220" width="120" height="12" fill="#3d2820" stroke="#5c3d2a" stroke-width="1"/>
+        <rect x="170" y="232" width="8" height="38" fill="#3d2820"/>
+        <rect x="272" y="232" width="8" height="38" fill="#3d2820"/>
+
+        <!-- ── DESK LAMP ── -->
+        <rect x="240" y="180" width="6" height="42" fill="#5c5c70"/>
+        <polygon points="225,175 270,175 262,185 233,185" fill="#7c7c90"/>
+        <!-- Lamp light cone -->
+        <polygon id="lampLight" points="233,185 262,185 275,220 220,220" fill="#fffde7" opacity=".12"/>
+        <circle cx="243" cy="178" r="4" fill="#fffde7" opacity=".8"/>
+
+        <!-- ── BOOKSHELF ── -->
+        <rect x="165" y="130" width="50" height="88" fill="#2a1810" stroke="#3d2820" stroke-width="1"/>
+        <rect x="165" y="165" width="50" height="2" fill="#3d2820"/>
+        <rect x="165" y="198" width="50" height="2" fill="#3d2820"/>
+        <!-- Books -->
+        <rect x="168" y="135" width="8" height="28" fill="#7c3aed"/>
+        <rect x="177" y="138" width="6" height="25" fill="#2563eb"/>
+        <rect x="184" y="133" width="9" height="30" fill="#dc2626"/>
+        <rect x="194" y="136" width="7" height="27" fill="#059669"/>
+        <rect x="168" y="168" width="7" height="28" fill="#d97706"/>
+        <rect x="176" y="170" width="8" height="26" fill="#7c3aed"/>
+        <rect x="185" y="167" width="10" height="29" fill="#0891b2"/>
+
+        <!-- ── RIAN (pixel character) ── -->
+        <!-- Chair -->
+        <rect x="158" y="248" width="40" height="6" fill="#2a1810" stroke="#3d2820" stroke-width="1"/>
+        <rect x="158" y="254" width="5" height="18" fill="#2a1810"/>
+        <rect x="193" y="254" width="5" height="18" fill="#2a1810"/>
+        <rect x="163" y="248" width="5" height="34" fill="#2a1810"/>
+
+        <!-- Rian body sitting -->
+        <!-- Legs -->
+        <rect x="163" y="258" width="14" height="12" fill="#2d4a7a" rx="1"/>
+        <rect x="182" y="258" width="14" height="12" fill="#2d4a7a" rx="1"/>
+        <!-- Feet -->
+        <rect x="161" y="268" width="14" height="6" fill="#1a2a40"/>
+        <rect x="180" y="268" width="14" height="6" fill="#1a2a40"/>
+        <!-- Torso (hunched over) -->
+        <rect x="160" y="224" width="38" height="36" fill="#3a5a9a" rx="3"/>
+        <!-- Hood/hair -->
+        <rect x="165" y="208" width="28" height="20" fill="#1a1a2e" rx="3"/>
+        <!-- Head -->
+        <rect x="168" y="198" width="24" height="22" fill="#d4956a" rx="3"/>
+        <!-- Hair -->
+        <rect x="167" y="196" width="26" height="8" fill="#1a0f05" rx="2"/>
+        <!-- Eyes (sad) -->
+        <rect x="172" y="205" width="4" height="3" fill="#1a0f05" rx="1"/>
+        <rect x="182" y="205" width="4" height="3" fill="#1a0f05" rx="1"/>
+        <!-- Sad eyebrows -->
+        <line x1="171" y1="203" x2="177" y2="205" stroke="#1a0f05" stroke-width="1.5"/>
+        <line x1="181" y1="205" x2="187" y2="203" stroke="#1a0f05" stroke-width="1.5"/>
+        <!-- Mouth sad -->
+        <path d="M175 213 Q180 210 185 213" stroke="#1a0f05" stroke-width="1.5" fill="none"/>
+
+        <!-- Arms reaching down to phone -->
+        <rect x="153" y="236" width="10" height="20" fill="#d4956a" rx="2" transform="rotate(-20,158,246)"/>
+        <rect x="196" y="236" width="10" height="20" fill="#d4956a" rx="2" transform="rotate(20,201,246)"/>
+
+        <!-- Phone glow -->
+        <rect id="phoneGlow" x="168" y="252" width="24" height="16" fill="#1e3a5a" stroke="#06b6d4" stroke-width="1.5" rx="2"/>
+        <rect x="170" y="254" width="20" height="12" fill="#0a2a4a" rx="1"/>
+        <!-- Phone screen content -->
+        <rect x="171" y="255" width="18" height="3" fill="#ef4444" opacity=".7" rx=".5"/>
+        <rect x="171" y="259" width="14" height="2" fill="#6b7280" opacity=".7" rx=".5"/>
+        <rect x="171" y="262" width="16" height="2" fill="#6b7280" opacity=".5" rx=".5"/>
+
+        <!-- ── TEARS (hidden by default) ── -->
+        <g id="tearsGroup" opacity="0">
+          <ellipse cx="174" cy="216" rx="1.5" ry="2" fill="#60a5fa" class="tear"/>
+          <ellipse cx="184" cy="216" rx="1.5" ry="2" fill="#60a5fa" class="tear2"/>
+        </g>
+
+        <!-- ── PHONE SCREEN GLOW (animated) ── -->
+        <ellipse id="phoneAmbient" cx="180" cy="256" rx="20" ry="10" fill="#06b6d4" opacity=".06"/>
+
+        <!-- Corner shadow vignette -->
+        <radialGradient id="vignette" cx="50%" cy="50%" r="70%">
+          <stop offset="60%" stop-color="transparent"/>
+          <stop offset="100%" stop-color="#000000" stop-opacity=".7"/>
+        </radialGradient>
+        <rect width="300" height="340" fill="url(#vignette)"/>
+      </svg>
+    </div>
+
+    <!-- Room status label -->
+    <div id="roomStatus" class="px-3 pb-2" style="font-size:7px;color:#6b7280;text-align:center;">
+      Rian duduk sendirian... menatap layar ponselnya.
+    </div>
+  </div>
+
+  <!-- ── KOLOM KANAN: Game & Dialog ── -->
+  <div class="game-col flex flex-col" style="width:60%;background:#0d0d1a;">
+
+    <!-- Canvas: Dungeon Saga Online -->
+    <div style="border-bottom:2px solid #2d2d5a;position:relative;" class="scanlines">
+      <div style="font-size:7px;color:#6b7280;padding:6px 12px;background:#0a0a18;border-bottom:1px solid #1a1a35;display:flex;justify-content:space-between;">
+        <span><i class="fas fa-gamepad text-purple-400"></i> DUNGEON SAGA ONLINE — Area: Dark Cavern LV.12</span>
+        <span id="gameStatus" style="color:#10b981;">● LIVE</span>
+      </div>
+      <canvas id="gameCanvas" width="480" height="150" style="width:100%;display:block;background:#050510;"></canvas>
+    </div>
+
+    <!-- Chat Log -->
+    <div id="chatLog" style="flex:1;overflow-y:auto;padding:12px;min-height:120px;max-height:200px;background:#080815;border-bottom:2px solid #2d2d5a;">
+    </div>
+
+    <!-- Dialog Box -->
+    <div id="dialogBox" style="background:#111128;border-top:2px solid #7c3aed;padding:12px;">
+      <div id="speakerName" style="font-size:8px;color:#a78bfa;margin-bottom:6px;">[ NARATOR ]</div>
+      <div id="dialogText" style="font-size:8px;line-height:1.8;color:#e2e8f0;min-height:48px;"></div>
+    </div>
+
+    <!-- Options / Action Buttons -->
+    <div id="optionsBox" style="padding:12px;background:#0a0a18;border-top:1px solid #2d2d5a;min-height:80px;">
+      <div id="optionBtns"></div>
+      <button id="nextBtn" onclick="nextScene()" class="px-btn hidden w-full py-2 text-purple-400 border-purple-400 mt-2" style="font-size:8px;background:#0d0d1a;">
+        ▶ LANJUTKAN
+      </button>
+    </div>
+  </div>
+</main>
+
+<!-- ══════════════════ BREATHING MODAL ══════════════════ -->
+<div id="breathModal" class="fixed inset-0 flex items-center justify-center z-50 hidden" style="background:rgba(0,0,0,.85);">
+  <div class="modal-box text-center p-8" style="background:#050a15;border:2px solid #06b6d4;max-width:360px;width:90%;">
+    <div style="font-size:10px;color:#06b6d4;margin-bottom:12px;">💨 TEKNIK PERNAPASAN 4-7-8</div>
+    <div id="breathLabel" style="font-size:9px;color:#e2e8f0;margin-bottom:16px;">Siap...</div>
+    <svg width="200" height="200" viewBox="0 0 200 200" style="margin:0 auto;display:block;">
+      <circle cx="100" cy="100" r="90" fill="none" stroke="#1a2a3a" stroke-width="4"/>
+      <circle id="breathCircle" cx="100" cy="100" r="40" fill="#0a1a2a" stroke="#06b6d4" stroke-width="3" opacity=".9"/>
+      <circle id="breathGlow" cx="100" cy="100" r="40" fill="#06b6d4" opacity=".08"/>
+      <text id="breathCountdown" x="100" y="106" text-anchor="middle" font-family="monospace" font-size="28" fill="#06b6d4" font-weight="bold">4</text>
+    </svg>
+    <div id="breathProgress" style="font-size:8px;color:#6b7280;margin-top:12px;">Siklus 1/3</div>
+  </div>
+</div>
+
+<!-- ══════════════════ ACT MODAL ══════════════════ -->
+<div id="actModal" class="fixed inset-0 flex items-center justify-center z-40 hidden" style="background:rgba(0,0,0,.88);">
+  <div class="modal-box p-6" style="background:#0d0d1a;border:2px solid #7c3aed;max-width:480px;width:92%;">
+    <div id="actModalTag" style="font-size:7px;color:#a855f7;margin-bottom:8px;">▓ BABAK 1</div>
+    <div id="actModalTitle" style="font-size:10px;color:#e2e8f0;margin-bottom:12px;line-height:1.6;"></div>
+    <hr style="border-color:#2d2d5a;margin-bottom:12px;"/>
+    <div id="actModalText" style="font-size:8px;color:#94a3b8;line-height:2;margin-bottom:16px;"></div>
+    <button onclick="closeActModal()" class="px-btn w-full py-2 text-purple-400 border-purple-400" style="font-size:8px;background:#111128;">
+      ▶ MULAI BABAK INI
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════ END SCREEN ══════════════════ -->
+<div id="endScreen" class="fixed inset-0 z-50 hidden overflow-y-auto" style="background:#050510;">
+  <div class="max-w-lg mx-auto py-8 px-4">
+    <div class="text-center mb-6">
+      <div id="endBadge" style="font-size:32px;margin-bottom:8px;"></div>
+      <div id="endTitle" style="font-size:12px;line-height:1.8;margin-bottom:4px;"></div>
+      <div id="endSubtitle" style="font-size:8px;color:#6b7280;"></div>
+    </div>
+    <div id="endStats" class="grid grid-cols-2 gap-3 mb-6" style="font-size:8px;">
+    </div>
+    <div id="endReflection" class="p-4 mb-6" style="background:#111128;border:1px solid #2d2d5a;border-left:3px solid #7c3aed;font-size:8px;line-height:2;color:#94a3b8;">
+    </div>
+    <!-- Form -->
+    <div style="border:2px solid #2d2d5a;padding:16px;background:#0d0d1a;margin-bottom:16px;">
+      <div style="font-size:8px;color:#a78bfa;margin-bottom:12px;">📋 SIMPAN SESI GAME</div>
+      <div class="mb-3">
+        <label style="font-size:7px;color:#6b7280;display:block;margin-bottom:4px;">NAMA PELINDUNG (nama pemain):</label>
+        <input id="guardianName" type="text" placeholder="Masukkan namamu..." maxlength="50"
+          style="width:100%;background:#111128;border:1px solid #2d2d5a;color:#e2e8f0;padding:8px;font-family:inherit;font-size:8px;outline:none;"/>
+      </div>
+      <div class="mb-4">
+        <label style="font-size:7px;color:#6b7280;display:block;margin-bottom:4px;">CATATAN REFLEKSI:</label>
+        <textarea id="reflectionNote" placeholder="Apa yang kamu pelajari dari game ini?" maxlength="200" rows="3"
+          style="width:100%;background:#111128;border:1px solid #2d2d5a;color:#e2e8f0;padding:8px;font-family:inherit;font-size:8px;outline:none;resize:none;"></textarea>
+      </div>
+      <button onclick="submitGameData()" id="saveBtn" class="px-btn w-full py-3 text-green-400 border-green-400" style="font-size:8px;background:#0a1a0a;">
+        💾 SIMPAN KE DATABASE
+      </button>
+      <div id="saveStatus" style="font-size:7px;margin-top:8px;text-align:center;color:#6b7280;"></div>
+    </div>
+    <button onclick="restartGame()" class="px-btn w-full py-2 text-purple-400 border-purple-400" style="font-size:8px;background:#111128;">
+      🔄 MAIN LAGI
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════ JAVASCRIPT ══════════════════ -->
+<script>
+// ╔══════════════════════════════════════╗
+// ║  GAME STATE                          ║
+// ╚══════════════════════════════════════╝
+let stressLevel = 30;
+let score       = 0;
+let currentAct  = 1;
+let sceneIndex  = 0;
+let audioOn     = false;
+let audioCtx    = null;
+let bgMusicNode = null;
+let bgGainNode  = null;
+let canvasAnim  = null;
+let canvasPaused= false;
+
+// ╔══════════════════════════════════════╗
+// ║  STORY DATA                          ║
+// ╚══════════════════════════════════════╝
+const ACTS = [
+  // ── ACT 1: Stresor Sekolah ──
+  {
+    id: 1,
+    tag: '▓ BABAK 1',
+    title: 'STRESOR SEKOLAH',
+    intro: 'Rian, 15 tahun, baru pulang sekolah dengan nilai Matematika 55. Nilainya jauh dari target. Teman sekelasnya — Dito — mem-posting foto lembar jawaban Rian ke grup kelas dengan caption: "Hahaha juara zonk!" Ponsel Rian bergetar terus-menerus.',
+    bgEffect: 'normal',
+    scenes: [
+      {
+        speaker: 'NARATOR',
+        text: 'Ponsel Rian bergetar 12 kali dalam semenit. Notifikasi grup kelas terus masuk. Hatinya semakin berat.',
+        options: null,
+        next: 1
+      },
+      {
+        speaker: 'DITO (via chat)',
+        text: '"Eh liat tuh nilai si Rian 😂😂 gak usah ikut-ikutan pinter deh lo!"',
+        options: [
+          { text: '😤 Balas dengan kata-kata kasar balik',   good: false, stress: +18, score: -40, feedback: 'Membalas dengan kasar hanya memperkeruh suasana dan membuatmu terlihat tidak lebih baik.' },
+          { text: '🔇 Blokir dan laporkan ke wali kelas',    good: true,  stress: -8,  score: +80, feedback: 'Bijak! Melaporkan bullying adalah tindakan berani yang tepat. Kamu bukan sumber masalah.' }
+        ]
+      },
+      {
+        speaker: 'NARATOR',
+        text: 'Anggota grup lain mulai ikut-ikutan mengirim meme dan emoji tawa. Rian merasa semakin sendirian.',
+        options: null,
+        next: 2
+      },
+      {
+        speaker: 'HATI RIAN',
+        text: '"Apa salahku? Aku kan sudah belajar keras... kenapa mereka harus seperti ini?"',
+        options: [
+          { text: '💔 Hapus semua pesan dan menangis diam-diam',  good: false, stress: +14, score: -30, feedback: 'Menghindari masalah membuat stres menumpuk. Emosi yang ditahan justru lebih berbahaya.' },
+          { text: '📔 Tulis perasaan di jurnal / diary digital', good: true,  stress: -10, score: +70, feedback: 'Ekspresif menulis sangat membantu regulasi emosi. Penelitian membuktikan jurnal efektif mengurangi anxietas.' }
+        ]
+      }
+    ]
+  },
+
+  // ── ACT 2: Perundungan Siber di Game ──
+  {
+    id: 2,
+    tag: '▓ BABAK 2',
+    title: 'PERUNDUNGAN SIBER DI DUNGEON SAGA',
+    intro: 'Untuk melarikan diri dari tekanan, Rian log-in ke Dungeon Saga Online. Di dalam game, ia malah bertemu "xXDarkLord99Xx" yang terus menyerang karakternya, mencuri item langka, dan mengetik di public chat: "noob garbage, uninstall aja!"',
+    bgEffect: 'game-bully',
+    scenes: [
+      {
+        speaker: 'xXDarkLord99Xx (in-game chat)',
+        text: '"LOL this guy has ZERO skill 💀💀 reported for being useless. Semua server udah tau lo tuh feeder!"',
+        options: [
+          { text: '⚔️ Join clan musuh dan balas dendam',        good: false, stress: +20, score: -50, feedback: 'Terjebak dalam siklus balas dendam tidak menyelesaikan masalah dan menguras energimu.' },
+          { text: '🔕 Mute player, aktifkan mode Do-Not-Disturb', good: true,  stress: -12, score: +100, feedback: 'Fitur Mute adalah senjata terkuat melawan cyberbullying di game. Kamu tetap bisa bermain dengan damai!' }
+        ]
+      },
+      {
+        speaker: 'NARATOR',
+        text: 'xXDarkLord99Xx terus mengikuti dan menyerang. Tapi kini Rian tidak bisa melihat teks hinaan itu lagi.',
+        options: null,
+        next: 1
+      },
+      {
+        speaker: 'SISTEM GAME',
+        text: '⚠️ Laporan diterima. xXDarkLord99Xx telah dimasukkan ke antrian investigasi moderator.',
+        options: [
+          { text: '😔 Tetap main sambil overthinking sendirian',  good: false, stress: +16, score: -35, feedback: 'Bermain sambil membawa beban pikiran membuat kamu tidak bisa menikmati apa pun.' },
+          { text: '📞 Telepon sahabat & ceritakan masalahnya',    good: true,  stress: -15, score: +90, feedback: 'Koneksi sosial adalah penyembuh terkuat. Berbagi beban dengan orang yang dipercaya menurunkan kortisol secara nyata.' }
+        ]
+      }
+    ]
+  },
+
+  // ── ACT 3: Amarah Ibu ──
+  {
+    id: 3,
+    tag: '▓ BABAK 3',
+    title: 'BADAI DI KAMAR',
+    intro: 'Ibu masuk kamar tanpa mengetuk. Ia melihat Rian masih memelototi layar dan langsung meledak. Ibu tidak tahu konteks yang sebenarnya terjadi — ia hanya melihat Rian terus main game saat nilai turun.',
+    bgEffect: 'mom-angry',
+    scenes: [
+      {
+        speaker: 'IBU',
+        text: '"RIAN! Nilai segitu terus main game! Kamu pikir hidup ini buat senang-senang doang?! Taruh itu ponsel sekarang!"',
+        options: null,
+        next: 1
+      },
+      {
+        speaker: 'HATI RIAN',
+        text: '"Ibu tidak mengerti apa yang aku rasakan. Aku capek. Aku takut. Aku butuh tempat berlindung..."',
+        options: [
+          { text: '💥 Lempar bantal & berteriak "IBU TIDAK NGERTI!"', good: false, stress: +22, score: -60, feedback: 'Meledak pada orang tua hanya memperparah konflik. Ledakan emosi tidak pernah menyelesaikan akar masalah.' },
+          { text: '📵 Taruh ponsel, tarik napas, tatap mata Ibu',    good: true,  stress: -14, score: +110, feedback: 'Menghentikan stimulus dan memilih hadir sepenuhnya adalah tanda kematangan emosional yang luar biasa.' }
+        ]
+      },
+      {
+        speaker: 'NARATOR',
+        text: 'Jika Rian memilih untuk berbicara dengan tenang, Ibu pelan-pelan mendengarkan. Kemarahan berubah menjadi kekhawatiran.',
+        options: null,
+        next: 1
+      },
+      {
+        speaker: 'RIAN',
+        text: '"Bu... Rian lagi susah. Rian di-bully di sekolah dan di game. Rian butuh Ibu..."',
+        options: [
+          { text: '🤐 Diam saja, menunduk, tidak berkata apapun',  good: false, stress: +18, score: -40, feedback: 'Diam yang defensif menutup pintu komunikasi. Masalah tidak bisa selesai jika tidak diungkapkan.' },
+          { text: '💬 Ceritakan semuanya dengan jujur kepada Ibu',  good: true,  stress: -18, score: +120, feedback: 'Membuka diri kepada orang tua adalah keberanian terbesar. Kamu tidak harus menanggung semuanya sendirian.' }
+        ]
+      }
+    ]
+  },
+
+  // ── ACT 4: Puncak Perang Batin ──
+  {
+    id: 4,
+    tag: '▓ BABAK 4 — FINAL',
+    title: 'PERANG BATIN: TITIK KRITIS',
+    intro: 'Malam semakin larut. Semua tekanan menumpuk: nilai buruk, perundungan online, konflik dengan Ibu. Rian menatap langit-langit kamar. Di benaknya ada dua suara yang berperang. Ini adalah momen paling kritis dalam perjalanan batin Rian.',
+    bgEffect: 'final',
+    scenes: [
+      {
+        speaker: 'SUARA KEGELAPAN',
+        text: '"Kamu terlalu lemah. Semua orang membencimu. Tidak ada gunanya mencoba lagi..."',
+        options: null,
+        next: 1
+      },
+      {
+        speaker: 'SUARA CAHAYA',
+        text: '"Kamu sudah kuat sampai sejauh ini. Satu hari buruk bukan berarti hidup yang buruk."',
+        options: [
+          { text: '🌑 Percayai suara gelap, tutup semua perasaan',  good: false, stress: +25, score: -80, feedback: 'Suara inner-critic yang destruktif adalah gejala tekanan psikologis yang butuh perhatian profesional.' },
+          { text: '🌟 Pilih untuk percaya pada diri sendiri',        good: true,  stress: -20, score: +140, feedback: 'Self-compassion bukan kelemahan — itu adalah fondasi resiliensi. Memilih untuk percaya pada diri sendiri adalah tindakan revolusioner.' }
+        ]
+      },
+      {
+        speaker: 'NARATOR',
+        text: 'Rian mengambil ponselnya bukan untuk membuka media sosial, tetapi untuk menghubungi konselor sekolah.',
+        options: null,
+        next: 1
+      },
+      {
+        speaker: 'RIAN',
+        text: '"Aku mungkin tidak sempurna. Tapi aku masih ada. Dan aku mau mencari bantuan."',
+        options: [
+          { text: '😴 Tidur saja, besok pasti lebih baik sendiri', good: false, stress: +12, score: -30, feedback: 'Avoidance coping (menghindari) membuat masalah menumpuk. Tidur tanpa resolusi membawa kecemasan ke mimpi.' },
+          { text: '📱 Kirim pesan ke konselor sekolah malam ini',   good: true,  stress: -22, score: +150, feedback: 'Mencari pertolongan profesional adalah tanda kekuatan, BUKAN kelemahan. Ini keputusan terbaik Rian malam ini.' }
+        ]
+      }
+    ]
+  }
+];
+
+// ╔══════════════════════════════════════╗
+// ║  CANVAS — DUNGEON SAGA MINI-GAME     ║
+// ╚══════════════════════════════════════╝
+const canvas  = document.getElementById('gameCanvas');
+const ctx     = canvas.getContext('2d');
+const CW = canvas.width, CH = canvas.height;
+
+let hero = { x: 80, y: CH - 42, vy: 0, onGround: true, frame: 0, state: 'run', hitTimer: 0 };
+let enemies  = [];
+let particles= [];
+let spikes   = [];
+let cameraX  = 0;
+let frameCount = 0;
+let gameScore = 0;
+
+function spawnEnemy() {
+  enemies.push({ x: CW + cameraX + 30, y: CH - 42, hp: 2, frame: 0, timer: 0 });
+}
+function spawnSpike() {
+  spikes.push({ x: CW + cameraX + 10 });
+}
+
+function drawPixelRect(x, y, w, h, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.floor(x), Math.floor(y), w, h);
+}
+
+function drawHero(hx, hy) {
+  const bx = hx - cameraX;
+  const t = hero.frame;
+  const flicker = hero.hitTimer > 0 && Math.floor(frameCount / 3) % 2 === 0;
+  if (flicker) return;
+
+  // Body
+  drawPixelRect(bx + 6, hy - 26, 14, 18, '#4a90d9');
+  // Head
+  drawPixelRect(bx + 7, hy - 38, 12, 12, '#f0c0a0');
+  // Helmet
+  drawPixelRect(bx + 6, hy - 40, 14, 7, '#c0a030');
+  drawPixelRect(bx + 5, hy - 36, 2, 6, '#c0a030');
+  drawPixelRect(bx + 19, hy - 36, 2, 6, '#c0a030');
+  // Eyes
+  drawPixelRect(bx + 9, hy - 35, 2, 2, '#1a0f05');
+  drawPixelRect(bx + 15, hy - 35, 2, 2, '#1a0f05');
+  // Sword
+  if (hero.state === 'attack') {
+    drawPixelRect(bx + 20, hy - 30, 14, 3, '#c0c0c0');
+    drawPixelRect(bx + 20, hy - 28, 2, 6, '#c07830');
+  } else {
+    drawPixelRect(bx + 20, hy - 28, 3, 14, '#c0c0c0');
+    drawPixelRect(bx + 19, hy - 27, 5, 2, '#c07830');
+  }
+  // Legs animated
+  const legOff = hero.onGround ? Math.sin(t * 0.3) * 3 : 0;
+  drawPixelRect(bx + 7,  hy - 9,  5, 10, '#3a70b9');
+  drawPixelRect(bx + 14, hy - 9,  5, 10, '#3a70b9');
+  drawPixelRect(bx + 6,  hy + 1,  6, 4,  '#302818');
+  drawPixelRect(bx + 13, hy + 1,  6, 4,  '#302818');
+}
+
+function drawEnemy(e) {
+  const bx = e.x - cameraX;
+  if (bx < -30 || bx > CW + 30) return;
+  const bob = Math.sin(e.timer * 0.1) * 3;
+  // Slime body
+  ctx.fillStyle = '#2dce69';
+  ctx.beginPath();
+  ctx.ellipse(bx + 10, e.y - 12 + bob, 12, 10, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Eyes
+  drawPixelRect(bx + 5,  e.y - 16 + bob, 3, 3, '#ffffff');
+  drawPixelRect(bx + 13, e.y - 16 + bob, 3, 3, '#ffffff');
+  drawPixelRect(bx + 6,  e.y - 15 + bob, 2, 2, '#1a1a1a');
+  drawPixelRect(bx + 14, e.y - 15 + bob, 2, 2, '#1a1a1a');
+  // Wobble spikes
+  drawPixelRect(bx + 3,  e.y - 22 + bob, 4, 8, '#26b85a');
+  drawPixelRect(bx + 13, e.y - 24 + bob, 4, 8, '#26b85a');
+}
+
+function drawSpike(s) {
+  const bx = s.x - cameraX;
+  if (bx < -20 || bx > CW + 20) return;
+  ctx.fillStyle = '#8b0000';
+  ctx.beginPath();
+  ctx.moveTo(bx, CH - 18);
+  ctx.lineTo(bx + 8, CH - 38);
+  ctx.lineTo(bx + 16, CH - 18);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#cc0000';
+  ctx.beginPath();
+  ctx.moveTo(bx + 2, CH - 18);
+  ctx.lineTo(bx + 8, CH - 32);
+  ctx.lineTo(bx + 14, CH - 18);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawParticle(p) {
+  const bx = p.x - cameraX;
+  ctx.globalAlpha = p.life / p.maxLife;
+  ctx.fillStyle = p.color;
+  ctx.fillRect(bx, p.y, p.size, p.size);
+  ctx.globalAlpha = 1;
+}
+
+function spawnParticles(wx, wy, color, count) {
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: wx, y: wy, vx: (Math.random() - .5) * 4, vy: -Math.random() * 4 - 1,
+      color, size: Math.random() * 4 + 2, life: 30, maxLife: 30
+    });
+  }
+}
+
+function gameLoop() {
+  if (canvasPaused) { canvasAnim = requestAnimationFrame(gameLoop); return; }
+  frameCount++;
+
+  // Clear
+  ctx.fillStyle = '#050510';
+  ctx.fillRect(0, 0, CW, CH);
+
+  // Ground
+  ctx.fillStyle = '#1a0f2e';
+  ctx.fillRect(0, CH - 18, CW, 18);
+  ctx.fillStyle = '#2d1a4a';
+  ctx.fillRect(0, CH - 18, CW, 3);
+
+  // Parallax BG layers
+  ctx.fillStyle = '#0a0820';
+  for (let i = 0; i < 6; i++) {
+    const bx = ((i * 120) - (cameraX * 0.2) % 720) % 720;
+    ctx.fillRect(bx, 20, 4, 80 + i * 10);
+  }
+  // Stars/torches
+  ctx.fillStyle = '#3d2060';
+  for (let i = 0; i < 5; i++) {
+    const tx = ((i * 180) - (cameraX * 0.3) % 900 + 900) % 900;
+    const flick = .5 + Math.sin(frameCount * .15 + i) * .3;
+    ctx.globalAlpha = flick;
+    ctx.fillRect(tx, CH - 60, 8, 12);
+    ctx.fillStyle = '#ff9030';
+    ctx.fillRect(tx + 1, CH - 68, 6, 8);
+    ctx.fillStyle = '#3d2060';
+    ctx.globalAlpha = 1;
+  }
+
+  // Spawn logic
+  if (frameCount % 200 === 0) spawnEnemy();
+  if (frameCount % 280 === 0) spawnSpike();
+
+  // Hero physics
+  if (!hero.onGround) {
+    hero.vy += 0.6;
+    hero.y  += hero.vy;
+    if (hero.y >= CH - 42) { hero.y = CH - 42; hero.vy = 0; hero.onGround = true; }
+  }
+
+  // Auto jump over obstacles
+  const heroWorldX = hero.x + cameraX;
+  const nearest = [...enemies, ...spikes.map(s => ({ x: s.x, y: CH - 38 }))]
+    .filter(o => o.x > heroWorldX && o.x - heroWorldX < 90)
+    .sort((a, b) => a.x - b.x)[0];
+
+  if (nearest && hero.onGround && nearest.x - heroWorldX < 70) {
+    hero.vy = -11;
+    hero.onGround = false;
+    hero.state = 'jump';
+  }
+
+  // Attack nearest enemy
+  const attackTarget = enemies.find(e => Math.abs(e.x - heroWorldX) < 50 && e.x > heroWorldX - 10);
+  if (attackTarget && frameCount % 20 === 0) {
+    hero.state = 'attack';
+    attackTarget.hp--;
+    spawnParticles(attackTarget.x, attackTarget.y - 15, '#2dce69', 6);
+    if (attackTarget.hp <= 0) {
+      spawnParticles(attackTarget.x, attackTarget.y - 15, '#ffd700', 10);
+      gameScore += 10;
+      enemies = enemies.filter(e => e !== attackTarget);
+    }
+  } else if (hero.state === 'attack' && frameCount % 10 === 0) {
+    hero.state = hero.onGround ? 'run' : 'jump';
+  }
+
+  // Check spike collision
+  for (const s of spikes) {
+    if (Math.abs(s.x - heroWorldX) < 12 && hero.y >= CH - 48) {
+      if (hero.hitTimer <= 0) {
+        hero.hitTimer = 40;
+        spawnParticles(hero.x + cameraX, hero.y - 20, '#ef4444', 8);
+        playSFX('hurt');
+      }
+    }
+  }
+  if (hero.hitTimer > 0) hero.hitTimer--;
+
+  // Move camera
+  cameraX += 1.8;
+  hero.x = 80;
+  hero.frame++;
+
+  // Update enemies
+  for (const e of enemies) { e.timer++; }
+  enemies = enemies.filter(e => e.x - cameraX > -80);
+  spikes  = spikes.filter(s => s.x - cameraX > -80);
+
+  // Draw everything
+  for (const s of spikes)    drawSpike(s);
+  for (const e of enemies)   drawEnemy(e);
+  for (const p of particles) {
+    drawParticle(p);
+    p.x += p.vx; p.y += p.vy; p.vy += 0.15; p.life--;
+  }
+  particles = particles.filter(p => p.life > 0);
+  drawHero(hero.x + cameraX, hero.y);
+
+  // HUD
+  ctx.fillStyle = 'rgba(0,0,0,.5)';
+  ctx.fillRect(6, 6, 100, 18);
+  ctx.fillStyle = '#ffd700';
+  ctx.font = '8px "Press Start 2P"';
+  ctx.fillText(`⚔ ${gameScore}`, 12, 19);
+
+  // Stress overlay
+  if (stressLevel >= 75) {
+    ctx.fillStyle = `rgba(239,68,68,${(stressLevel - 75) / 100 * 0.3})`;
+    ctx.fillRect(0, 0, CW, CH);
+  }
+
+  canvasAnim = requestAnimationFrame(gameLoop);
+}
+
+// ╔══════════════════════════════════════╗
+// ║  AUDIO ENGINE (Web Audio API)        ║
+// ╚══════════════════════════════════════╝
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+
+function playTone(freq, type, duration, gainVal = 0.15, delay = 0) {
+  if (!audioCtx) return;
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.connect(g); g.connect(audioCtx.destination);
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, audioCtx.currentTime + delay);
+  g.gain.linearRampToValueAtTime(gainVal, audioCtx.currentTime + delay + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+  o.start(audioCtx.currentTime + delay);
+  o.stop(audioCtx.currentTime + delay + duration + 0.05);
+}
+
+function playSFX(type) {
+  initAudio();
+  if (type === 'select') {
+    playTone(880, 'square', 0.06, 0.12);
+    playTone(1320, 'square', 0.06, 0.10, 0.07);
+  } else if (type === 'hurt') {
+    playTone(180, 'sawtooth', 0.2, 0.2);
+    playTone(120, 'square', 0.15, 0.18, 0.1);
+  } else if (type === 'yell') {
+    playTone(200, 'sawtooth', 0.12, 0.25);
+    playTone(160, 'sawtooth', 0.12, 0.22, 0.12);
+    playTone(240, 'square',   0.08, 0.15, 0.24);
+  } else if (type === 'relax') {
+    [523, 659, 784, 1047].forEach((f, i) => playTone(f, 'triangle', 0.4, 0.08, i * 0.35));
+  } else if (type === 'good') {
+    [523, 659, 784, 1047, 1319].forEach((f, i) => playTone(f, 'triangle', 0.18, 0.1, i * 0.08));
+  } else if (type === 'bad') {
+    playTone(220, 'square', 0.15, 0.18);
+    playTone(165, 'square', 0.15, 0.18, 0.18);
+  }
+}
+
+// Sad melody notes
+const SAD_MELODY = [
+  [392,0.3],[349,0.3],[330,0.4],[294,0.6],
+  [330,0.3],[349,0.3],[294,0.5],[0,0.3],
+  [262,0.3],[294,0.3],[330,0.4],[294,0.6],
+  [262,0.8],[0,0.5]
+];
+
+function startBgMusic() {
+  if (!audioCtx) return;
+  if (bgGainNode) bgGainNode.gain.setValueAtTime(0.07, audioCtx.currentTime);
+  bgGainNode = audioCtx.createGain();
+  bgGainNode.gain.setValueAtTime(0.07, audioCtx.currentTime);
+  bgGainNode.connect(audioCtx.destination);
+
+  let offset = 0;
+  function scheduleNote(i) {
+    const [freq, dur] = SAD_MELODY[i % SAD_MELODY.length];
+    if (freq > 0) {
+      const o = audioCtx.createOscillator();
+      o.type = 'triangle'; o.frequency.value = freq;
+      o.connect(bgGainNode);
+      o.start(audioCtx.currentTime + offset);
+      o.stop(audioCtx.currentTime + offset + dur * 0.9);
+    }
+    offset += SAD_MELODY[i % SAD_MELODY.length][1];
+    if (i < SAD_MELODY.length - 1) {
+      setTimeout(() => scheduleNote(i + 1), offset * 1000 - 200);
+    } else {
+      setTimeout(() => { offset = 0; scheduleNote(0); }, offset * 1000);
+    }
+  }
+  scheduleNote(0);
+}
+
+function stopBgMusic() {
+  if (bgGainNode) {
+    bgGainNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.3);
+  }
+}
+
+function toggleAudio() {
+  initAudio();
+  audioOn = !audioOn;
+  const btn = document.getElementById('audioBtn');
+  if (audioOn) {
+    btn.innerHTML = '<i class="fas fa-volume-up"></i>';
+    btn.style.color = '#fbbf24';
+    startBgMusic();
+  } else {
+    btn.innerHTML = '<i class="fas fa-volume-mute"></i>';
+    btn.style.color = '#6b7280';
+    stopBgMusic();
+  }
+}
+
+// ╔══════════════════════════════════════╗
+// ║  STRESS SYSTEM                       ║
+// ╚══════════════════════════════════════╝
+function updateStressUI() {
+  const pct   = Math.min(100, Math.max(0, stressLevel));
+  const bar   = document.getElementById('stressBar');
+  const val   = document.getElementById('stressValue');
+  const bpm   = document.getElementById('bpmDisplay');
+  const heart = document.getElementById('heartIcon');
+  const breath= document.getElementById('breathBtn');
+
+  bar.style.width = pct + '%';
+  val.textContent = Math.round(pct) + '%';
+
+  if (pct < 40) {
+    bar.style.background = '#10b981';
+    bpm.textContent = Math.round(60 + pct * .5) + ' BPM';
+    heart.className = 'fas fa-heart text-red-500';
+    breath.classList.add('hidden');
+    document.getElementById('tearsGroup').style.opacity = 0;
+    document.getElementById('roomSvg').classList.remove('shake');
+  } else if (pct < 75) {
+    bar.style.background = '#f59e0b';
+    bpm.textContent = Math.round(80 + pct) + ' BPM';
+    heart.className = 'fas fa-heart text-red-500';
+    breath.classList.add('hidden');
+    document.getElementById('tearsGroup').style.opacity = 0;
+    document.getElementById('roomSvg').classList.remove('shake');
+  } else {
+    bar.style.background = '#ef4444';
+    const fastBpm = Math.round(120 + (pct - 75) * 2);
+    bpm.textContent = fastBpm + ' BPM';
+    heart.className = 'fas fa-heart text-red-500 heartbeat';
+    breath.classList.remove('hidden');
+    document.getElementById('tearsGroup').style.opacity = 1;
+    document.getElementById('roomSvg').classList.add('shake');
+  }
+}
+
+function setStress(newVal) {
+  stressLevel = Math.min(100, Math.max(0, newVal));
+  updateStressUI();
+}
+
+// ╔══════════════════════════════════════╗
+// ║  BREATHING MINI-GAME                 ║
+// ╚══════════════════════════════════════╝
+function startBreathing() {
+  canvasPaused = true;
+  playSFX('relax');
+  document.getElementById('breathModal').classList.remove('hidden');
+  runBreathingCycle(0, 3);
+}
+
+function runBreathingCycle(cycle, totalCycles) {
+  if (cycle >= totalCycles) {
+    endBreathing();
+    return;
+  }
+  document.getElementById('breathProgress').textContent = `Siklus ${cycle + 1}/${totalCycles}`;
+  breathPhase('TARIK NAPAS... 🫁', 4, 40, 80, '#06b6d4', () => {
+    breathPhase('TAHAN... ⏸', 7, 80, 80, '#a78bfa', () => {
+      breathPhase('HEMBUSKAN... 💨', 8, 80, 40, '#10b981', () => {
+        runBreathingCycle(cycle + 1, totalCycles);
+      });
+    });
+  });
+}
+
+function breathPhase(label, seconds, fromR, toR, color, cb) {
+  const circle = document.getElementById('breathCircle');
+  const glow   = document.getElementById('breathGlow');
+  const lbl    = document.getElementById('breathLabel');
+  const cntdn  = document.getElementById('breathCountdown');
+  lbl.textContent = label;
+  circle.setAttribute('stroke', color);
+  glow.setAttribute('fill', color);
+
+  const start = performance.now();
+  function step(now) {
+    const elapsed = (now - start) / 1000;
+    const t = Math.min(elapsed / seconds, 1);
+    const r = fromR + (toR - fromR) * t;
+    circle.setAttribute('r', r);
+    glow.setAttribute('r', r + 8);
+    cntdn.textContent = Math.ceil(seconds - elapsed);
+    if (t < 1) requestAnimationFrame(step);
+    else cb();
+  }
+  requestAnimationFrame(step);
+}
+
+function endBreathing() {
+  document.getElementById('breathModal').classList.add('hidden');
+  canvasPaused = false;
+  setStress(stressLevel - 35);
+  addChatMsg('SISTEM', '✅ Teknik pernapasan selesai. Stres Rian berkurang 35%. Sistem saraf parasimpatik aktif — tubuh lebih tenang.', '#10b981');
+  playSFX('good');
+}
+
+// ╔══════════════════════════════════════╗
+// ║  ROOM EFFECTS                        ║
+// ╚══════════════════════════════════════╝
+function setRoomEffect(effect) {
+  const door = document.getElementById('doorRect');
+  const mom  = document.getElementById('momGroup');
+  const status = document.getElementById('roomStatus');
+
+  if (effect === 'mom-angry') {
+    door.closest && null;
+    document.getElementById('doorGroup').classList.add('door-open');
+    mom.style.opacity = 1;
+    status.textContent = 'Ibu masuk kamar dengan amarah... mata merah, dada sesak.';
+    playSFX('yell');
+  } else if (effect === 'final') {
+    mom.style.opacity = 0;
+    status.textContent = 'Rian sendirian dengan pikiran-pikirannya. Perang batin dimulai...';
+  } else if (effect === 'game-bully') {
+    status.textContent = 'Rian fokus di Dungeon Saga... tapi serangan perundungan tak henti.';
+  } else {
+    document.getElementById('doorGroup').classList.remove('door-open');
+    mom.style.opacity = 0;
+    status.textContent = 'Rian duduk sendirian... menatap layar ponselnya.';
+  }
+}
+
+// ╔══════════════════════════════════════╗
+// ║  DIALOG & SCENE ENGINE               ║
+// ╚══════════════════════════════════════╝
+function addChatMsg(speaker, text, color = '#94a3b8') {
+  const log = document.getElementById('chatLog');
+  const div = document.createElement('div');
+  div.style.cssText = `margin-bottom:8px;border-left:2px solid ${color};padding-left:8px;`;
+  div.innerHTML = `<span style="font-size:7px;color:${color};">[${speaker}]</span><br/><span style="font-size:7px;color:#c4c4d4;line-height:1.8;">${text}</span>`;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+function showDialog(speaker, text, speakerColor = '#a78bfa') {
+  document.getElementById('speakerName').style.color = speakerColor;
+  document.getElementById('speakerName').textContent = `[ ${speaker} ]`;
+
+  const dialogEl = document.getElementById('dialogText');
+  dialogEl.textContent = '';
+  let i = 0;
+  const typeTimer = setInterval(() => {
+    dialogEl.textContent += text[i];
+    i++;
+    if (i >= text.length) clearInterval(typeTimer);
+  }, 22);
+
+  addChatMsg(speaker, text, speakerColor);
+}
+
+function showOptions(options) {
+  const box = document.getElementById('optionBtns');
+  const nextBtn = document.getElementById('nextBtn');
+  box.innerHTML = '';
+  nextBtn.classList.add('hidden');
+
+  options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn' + (opt.good ? '' : ' bad');
+    btn.textContent = opt.text;
+    btn.onclick = () => {
+      playSFX('select');
+      handleChoice(opt, idx);
+    };
+    box.appendChild(btn);
+  });
+}
+
+function showNextBtn() {
+  document.getElementById('optionBtns').innerHTML = '';
+  document.getElementById('nextBtn').classList.remove('hidden');
+}
+
+function handleChoice(opt, idx) {
+  // Apply effects
+  setStress(stressLevel + opt.stress);
+  score += opt.score;
+  document.getElementById('scoreDisplay').textContent = Math.max(0, score);
+
+  playSFX(opt.good ? 'good' : 'bad');
+
+  // Feedback
+  showDialog('NARATOR', opt.feedback, opt.good ? '#10b981' : '#ef4444');
+
+  // Visual feedback
+  const flash = document.createElement('div');
+  flash.style.cssText = `position:fixed;inset:0;background:${opt.good ? 'rgba(16,185,129,.15)' : 'rgba(239,68,68,.2)'};pointer-events:none;z-index:999;`;
+  document.body.appendChild(flash);
+  setTimeout(() => flash.remove(), 400);
+
+  setTimeout(() => nextScene(), 1800);
+}
+
+function nextScene() {
+  playSFX('select');
+  const act = ACTS[currentAct - 1];
+  sceneIndex++;
+
+  if (sceneIndex >= act.scenes.length) {
+    // Move to next act or end
+    currentAct++;
+    sceneIndex = 0;
+    if (currentAct > ACTS.length) {
+      endGame();
+      return;
+    }
+    showActModal(ACTS[currentAct - 1]);
+    return;
+  }
+
+  runScene(act, sceneIndex);
+}
+
+function runScene(act, idx) {
+  const scene = act.scenes[idx];
+  const speakerColors = {
+    'NARATOR': '#a78bfa', 'HATI RIAN': '#ec4899', 'RIAN': '#60a5fa',
+    'IBU': '#f97316', 'DITO (via chat)': '#ef4444',
+    'xXDarkLord99Xx (in-game chat)': '#dc2626',
+    'SISTEM GAME': '#06b6d4', 'SUARA KEGELAPAN': '#7c3aed',
+    'SUARA CAHAYA': '#fbbf24'
+  };
+  const color = speakerColors[scene.speaker] || '#a78bfa';
+  showDialog(scene.speaker, scene.text, color);
+
+  if (scene.options) {
+    setTimeout(() => showOptions(scene.options), 1200);
+  } else {
+    setTimeout(() => showNextBtn(), 1200);
+  }
+}
+
+function showActModal(act) {
+  document.getElementById('actModalTag').textContent   = act.tag;
+  document.getElementById('actModalTitle').textContent = act.title;
+  document.getElementById('actModalText').textContent  = act.intro;
+  document.getElementById('actModal').classList.remove('hidden');
+  document.getElementById('actDisplay').textContent    = `${act.id}/4`;
+  setRoomEffect(act.bgEffect);
+  if (act.bgEffect === 'mom-angry') playSFX('yell');
+}
+
+function closeActModal() {
+  document.getElementById('actModal').classList.add('hidden');
+  playSFX('select');
+  runScene(ACTS[currentAct - 1], 0);
+}
+
+// ╔══════════════════════════════════════╗
+// ║  END GAME                            ║
+// ╚══════════════════════════════════════╝
+function endGame() {
+  stopBgMusic();
+  cancelAnimationFrame(canvasAnim);
+
+  const success = score >= 450 && stressLevel < 70;
+  const screen  = document.getElementById('endScreen');
+  screen.classList.remove('hidden');
+
+  document.getElementById('endBadge').textContent   = success ? '🏆' : '💔';
+  document.getElementById('endTitle').textContent   = success ? 'BERHASIL — BATIN DAMAI' : 'GAGAL — PANIC ATTACK';
+  document.getElementById('endTitle').style.color   = success ? '#10b981' : '#ef4444';
+  document.getElementById('endSubtitle').textContent = success
+    ? 'Rian berhasil melewati malam terberat dengan bijak.'
+    : 'Tekanan yang terlalu besar akhirnya merobohkan Rian.';
+
+  document.getElementById('endStats').innerHTML = `
+    <div style="background:#111128;border:1px solid #2d2d5a;padding:12px;text-align:center;">
+      <div style="color:#fbbf24;font-size:16px;margin-bottom:4px;">${Math.max(0, score)}</div>
+      <div style="color:#6b7280;font-size:6px;">SKOR AKHIR</div>
+    </div>
+    <div style="background:#111128;border:1px solid #2d2d5a;padding:12px;text-align:center;">
+      <div style="color:${stressLevel >= 70 ? '#ef4444' : '#10b981'};font-size:16px;margin-bottom:4px;">${Math.round(stressLevel)}%</div>
+      <div style="color:#6b7280;font-size:6px;">STRES AKHIR</div>
+    </div>
+  `;
+
+  document.getElementById('endReflection').innerHTML = success
+    ? `<div style="color:#10b981;margin-bottom:8px;">🌟 REFLEKSI PSIKOLOGI — BATIN DAMAI</div>
+       Rian membuktikan bahwa menghadapi tekanan dengan <strong style="color:#a78bfa;">regulasi emosi</strong> dan <strong style="color:#a78bfa;">mencari dukungan</strong> adalah tanda kekuatan, bukan kelemahan.<br/><br/>
+       Cyberbullying adalah kejahatan nyata. <strong style="color:#60a5fa;">Setiap orang berhak merasa aman</strong> — di dunia nyata maupun digital.<br/><br/>
+       Jika kamu mengalami hal serupa, ingat: <em style="color:#fbbf24;">berbicara dengan orang dewasa tepercaya atau konselor adalah langkah pertama yang paling kuat.</em>
+       <br/><br/>📞 <strong>Hotline Into The Light Indonesia: 119 ext. 8</strong>`
+    : `<div style="color:#ef4444;margin-bottom:8px;">💔 REFLEKSI PSIKOLOGI — PANIC ATTACK</div>
+       Rian kewalahan karena tekanan bertumpuk tanpa katup pelepasan yang sehat. <strong style="color:#f97316;">Panic attack adalah sinyal tubuh</strong> bahwa kamu butuh bantuan segera.<br/><br/>
+       Ini bukan kegagalan karakter — ini adalah <strong style="color:#fbbf24;">kondisi medis yang bisa ditangani.</strong><br/><br/>
+       Tanda-tanda perlu bantuan: jantung berdegup kencang, sesak napas, rasa takut ekstrem, dan merasa seperti kehilangan kontrol.<br/><br/>
+       📞 <strong>Segera hubungi: Into The Light Indonesia 119 ext. 8 atau Yayasan Pulih (021) 788-42580</strong>`;
+
+  playSFX(success ? 'good' : 'bad');
+}
+
+// ╔══════════════════════════════════════╗
+// ║  SAVE TO GAS / OFFLINE SIMULATION    ║
+// ╚══════════════════════════════════════╝
+function submitGameData() {
+  const name  = document.getElementById('guardianName').value.trim() || '(Anonim)';
+  const note  = document.getElementById('reflectionNote').value.trim();
+  const success = score >= 450 && stressLevel < 70;
+  const status = document.getElementById('saveStatus');
+
+  const gameData = {
+    guardianName  : name,
+    score         : Math.max(0, score),
+    stressLevel   : Math.round(stressLevel),
+    endingResult  : success ? 'Berhasil (Batin Damai)' : 'Gagal (Panic Attack)',
+    reflectionNote: note
+  };
+
+  document.getElementById('saveBtn').disabled = true;
+  status.textContent = '⏳ Menyimpan data...';
+  status.style.color = '#fbbf24';
+
+  if (typeof google !== 'undefined' && google.script && google.script.run) {
+    google.script.run
+      .withSuccessHandler(res => {
+        status.textContent = '✅ ' + (res.message || 'Data berhasil disimpan!');
+        status.style.color = '#10b981';
+        playSFX('good');
+      })
+      .withFailureHandler(err => {
+        status.textContent = '❌ Gagal: ' + (err.message || 'Coba lagi.');
+        status.style.color = '#ef4444';
+        document.getElementById('saveBtn').disabled = false;
+      })
+      .saveGameSession(gameData);
+  } else {
+    // Offline / local simulation
+    console.log('[OFFLINE MODE] Game data that would be saved:', gameData);
+    setTimeout(() => {
+      status.textContent = '✅ [SIMULASI OFFLINE] Data tercatat di console. Deploy ke GAS untuk penyimpanan nyata.';
+      status.style.color = '#06b6d4';
+      playSFX('good');
+    }, 800);
+  }
+}
+
+function restartGame() {
+  stressLevel = 30;
+  score = 0;
+  currentAct = 1;
+  sceneIndex = 0;
+  gameScore = 0;
+  document.getElementById('endScreen').classList.add('hidden');
+  document.getElementById('chatLog').innerHTML = '';
+  document.getElementById('scoreDisplay').textContent = '0';
+  document.getElementById('actDisplay').textContent = '1/4';
+  setRoomEffect('normal');
+  updateStressUI();
+  initGame();
+}
+
+// ╔══════════════════════════════════════╗
+// ║  INIT                                ║
+// ╚══════════════════════════════════════╝
+function initGame() {
+  // Reset canvas state
+  enemies = []; particles = []; spikes = []; cameraX = 0; frameCount = 0;
+  cancelAnimationFrame(canvasAnim);
+  canvasAnim = requestAnimationFrame(gameLoop);
+
+  // Intro message
+  addChatMsg('SISTEM', '🎮 Game dimulai. Kamu adalah Rian, 15 tahun. Setiap pilihan membentuk masa depanmu.', '#7c3aed');
+  addChatMsg('SISTEM', '💡 TIP: Pilih opsi bijak untuk menjaga batin Rian tetap sehat. Jika stres > 75%, gunakan tombol AMBIL NAPAS!', '#06b6d4');
+
+  // Show first act modal after short delay
+  setTimeout(() => showActModal(ACTS[0]), 800);
+}
+
+// ── Boot ──
+window.addEventListener('load', () => {
+  updateStressUI();
+  initGame();
+
+  // Animate phone glow
+  setInterval(() => {
+    const glow = document.getElementById('phoneAmbient');
+    const op = 0.04 + Math.sin(Date.now() / 600) * 0.04;
+    if (glow) glow.setAttribute('opacity', op.toFixed(3));
+  }, 50);
+
+  // Click anywhere to unlock audio context
+  document.body.addEventListener('click', () => {
+    initAudio();
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }, { once: true });
+});
+</script>
+</body>
+</html>
